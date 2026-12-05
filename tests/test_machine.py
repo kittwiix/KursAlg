@@ -133,7 +133,7 @@ def test_no_step_after_finish() -> None:
 
 
 def test_next_rule_returns_upcoming_rule() -> None:
-    """Следующее правило нужно для подсветки в редакторе."""
+    """Следующее правило нужно, чтобы показать будущий переход."""
     machine = make_machine("q0 1 -> q1 0 R", "|1")
     rule = machine.next_rule()
     assert rule is not None
