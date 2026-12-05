@@ -271,12 +271,17 @@ class CustomWindow(tk.Tk):
             return 0, 0, self.winfo_screenwidth(), self.winfo_screenheight()
 
     def _minimize(self) -> None:
-        """Сворачивает окно, сохраняя возможность вернуться."""
-        try:
-            hwnd = ctypes.windll.user32.GetParent(self.winfo_id()) or self.winfo_id()
-            ctypes.windll.user32.ShowWindow(hwnd, 6)
-        except Exception:
-            self.iconify()
+        """Сворачивает окно, временно возвращая системную рамку.
+
+        Окно без рамки Windows сворачивает неправильно: оно пропадает с экрана
+        и не восстанавливается с панели задач. Поэтому перед сворачиванием
+        включаю обычную рамку, а после восстановления возвращаю свою.
+        """
+        self._minimizing = True
+        self._geometry_before_minimize = self.geometry()
+        self.overrideredirect(False)
+        self._enable_taskbar_button()
+        self.iconify()
 
     def _close(self) -> None:
         """Закрывает приложение."""
@@ -294,7 +299,14 @@ class CustomWindow(tk.Tk):
         self.theme_button._draw()
 
     def _on_map(self, _event: tk.Event) -> None:
-        """Возвращает окно на передний план после восстановления."""
+        """Возвращает свою рамку и прежний размер после восстановления."""
+        if getattr(self, "_minimizing", False) and self.state() == "normal":
+            self._minimizing = False
+            self.overrideredirect(True)
+            geometry = getattr(self, "_geometry_before_minimize", "")
+            if geometry:
+                self.geometry(geometry)
+            self.after(10, self._enable_taskbar_button)
         self.lift()
 
     def apply_theme(self, palette: Palette) -> None:
