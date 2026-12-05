@@ -13,3 +13,6 @@ desktop.ini
 ~$*
 dist/
 *.zip
+.venv/
+*.db
+.env
