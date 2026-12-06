@@ -107,5 +107,6 @@ def test_tape_is_drawn(client):
         "tape": "111|",
         "limit": "1000",
     })
-    assert 'class="tape"' in response.text
+    assert "tape-viewport" in response.text
+    assert 'id="tapeFrames"' in response.text
     assert "cell head" in response.text

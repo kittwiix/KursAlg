@@ -113,16 +113,32 @@ code { font-family: Consolas, "Courier New", monospace; font-size: 13px; }
 
 footer { text-align: center; padding-bottom: 24px; }
 
-.tape {
+.tape-box { margin-bottom: 14px; }
+
+.tape-viewport {
+  overflow: hidden;
+  padding: 12px 0 6px;
+  border-radius: 8px;
+  background: #f7fafd;
+}
+
+.tape-track {
   display: flex;
   gap: 4px;
-  overflow-x: auto;
-  padding: 12px 2px 14px;
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+
+.tape-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 10px;
 }
 
 .cell {
   flex: 0 0 auto;
-  min-width: 40px;
+  width: 44px;
   padding: 6px 4px 4px;
   text-align: center;
   border: 1px solid #cbd5e1;
@@ -141,3 +157,13 @@ footer { text-align: center; padding-bottom: 24px; }
 }
 
 .cell.head .sym { font-weight: 700; color: #1f4e79; }
+
+.cell { transition: background 0.15s ease, box-shadow 0.15s ease; }
+
+button.plain {
+  background: none;
+  color: #1f4e79;
+  border: 1px solid #a9c8e4;
+}
+
+button.plain:hover { background: #eef5fc; }

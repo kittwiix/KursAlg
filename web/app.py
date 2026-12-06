@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from fastapi import FastAPI, Form, Request
@@ -22,6 +23,32 @@ templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 DEFAULT_PROGRAM = """q0 1 -> q0 1 R
 q0 _ -> qz _ N"""
+
+
+def make_frames(snapshots, limit=200):
+    """Собираю кадры для анимации ленты: символы всех клеток и позиция головки."""
+    if not snapshots:
+        return [{"cells": ["_"], "head": 0}]
+    # окно ленты беру по крайним непустым клеткам и головке за весь прогон
+    positions = [head for head, _ in snapshots]
+    for _, cells in snapshots:
+        positions.extend(cells)
+    left = min(positions) - 3
+    right = max(positions) + 5
+    step = max(1, len(snapshots) // limit)
+    frames = []
+    for head, cells in snapshots[::step]:
+        frames.append({
+            "cells": [cells.get(pos, "_") for pos in range(left, right + 1)],
+            "head": head - left,
+        })
+    if frames[-1]["head"] != snapshots[-1][0] - left:
+        head, cells = snapshots[-1]
+        frames.append({
+            "cells": [cells.get(pos, "_") for pos in range(left, right + 1)],
+            "head": head - left,
+        })
+    return frames
 
 
 def create_app(storage: Storage | None = None) -> FastAPI:
@@ -76,18 +103,24 @@ def create_app(storage: Storage | None = None) -> FastAPI:
             parsed = Program.parse(program)
             start_tape = Tape.from_text(tape)
             machine = Machine(parsed, start_tape, max(1, limit))
-            trace = machine.run()
+            trace = []
+            snapshots = []
+            while not machine.is_finished:
+                entry = machine.step()
+                if entry is None:
+                    break
+                trace.append(entry)
+                snapshots.append((machine.tape.head, machine.tape.snapshot()))
         except TuringError as error:
             return render(request, program, tape, limit, title, error=str(error))
-        left, right = machine.tape.nonblank_bounds()
-        left = min(left, machine.tape.head) - 3
-        right = max(right, machine.tape.head) + 5
+        frames = make_frames(snapshots)
         cells = [
-            {"pos": pos, "sym": sym, "head": pos == machine.tape.head}
-            for pos, sym in machine.tape.visible_cells(left, right - left + 1)
+            {"pos": index, "sym": symbol, "head": index == frames[-1]["head"]}
+            for index, symbol in enumerate(frames[-1]["cells"])
         ]
         result = {
             "cells": cells,
+            "frames": json.dumps(frames, ensure_ascii=False),
             "status": machine.status_text,
             "steps": machine.steps,
             "state": machine.state,

@@ -55,14 +55,24 @@
   {% if result %}
   <section class="card">
     <h2>Результат</h2>
-    <div class="tape">
-      {% for cell in result.cells %}
-      <div class="cell{% if cell.head %} head{% endif %}">
-        <span class="sym">{{ cell.sym }}</span>
-        <span class="pos">{{ cell.pos }}</span>
+    <div class="tape-box">
+      <div class="tape-viewport">
+        <div class="tape-track" id="tapeTrack">
+          {% for cell in result.cells %}
+          <div class="cell{% if cell.head %} head{% endif %}">
+            <span class="sym">{{ cell.sym }}</span>
+            <span class="pos">{{ cell.pos }}</span>
+          </div>
+          {% endfor %}
+        </div>
       </div>
-      {% endfor %}
+      <div class="tape-controls">
+        <button type="button" id="tapePlay">Проиграть</button>
+        <button type="button" id="tapeReset" class="plain">Сначала</button>
+        <span class="muted" id="tapeStep">шагов: {{ result.steps }}</span>
+      </div>
     </div>
+    <script type="application/json" id="tapeFrames">{{ result.frames | safe }}</script>
 
     <ul class="stats">
       <li>Статус: <b>{{ result.status }}</b></li>
@@ -146,5 +156,67 @@
 </main>
 
 <footer class="muted">Курсовая работа по дисциплине «Теория алгоритмов»</footer>
+
+<script>
+(function () {
+  var box = document.getElementById('tapeFrames');
+  var track = document.getElementById('tapeTrack');
+  if (!box || !track) { return; }
+  var frames = JSON.parse(box.textContent);
+  var viewport = track.parentNode;
+  var cells = Array.prototype.slice.call(track.children);
+  var label = document.getElementById('tapeStep');
+  var playButton = document.getElementById('tapePlay');
+  var resetButton = document.getElementById('tapeReset');
+  var timer = null;
+  var index = 0;
+
+  function move(i) {
+    var frame = frames[i];
+    for (var k = 0; k < cells.length; k += 1) {
+      cells[k].querySelector('.sym').textContent = frame.cells[k];
+      cells[k].className = 'cell' + (k === frame.head ? ' head' : '');
+    }
+    var step = 48;
+    var shift = viewport.clientWidth / 2 - (frame.head * step + 22);
+    track.style.transform = 'translateX(' + shift + 'px)';
+    if (label) { label.textContent = 'кадр ' + (i + 1) + ' из ' + frames.length; }
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (playButton) { playButton.textContent = 'Проиграть'; }
+  }
+
+  function play() {
+    stop();
+    index = 0;
+    move(0);
+    if (playButton) { playButton.textContent = 'Пауза'; }
+    timer = setInterval(function () {
+      index += 1;
+      if (index >= frames.length) { stop(); return; }
+      move(index);
+    }, 220);
+  }
+
+  if (playButton) {
+    playButton.addEventListener('click', function () {
+      if (timer) { stop(); } else { play(); }
+    });
+  }
+  if (resetButton) {
+    resetButton.addEventListener('click', function () {
+      stop();
+      index = frames.length - 1;
+      move(index);
+    });
+  }
+
+  window.addEventListener('resize', function () { move(index); });
+  move(frames.length - 1);
+  play();
+})();
+</script>
 </body>
 </html>
