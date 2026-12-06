@@ -55,6 +55,15 @@
   {% if result %}
   <section class="card">
     <h2>Результат</h2>
+    <div class="tape">
+      {% for cell in result.cells %}
+      <div class="cell{% if cell.head %} head{% endif %}">
+        <span class="sym">{{ cell.sym }}</span>
+        <span class="pos">{{ cell.pos }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
     <ul class="stats">
       <li>Статус: <b>{{ result.status }}</b></li>
       <li>Шагов: <b>{{ result.steps }}</b></li>

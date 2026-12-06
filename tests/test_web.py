@@ -98,3 +98,14 @@ def test_load_run(client):
         "steps": "4",
     })
     assert "Загружаемый" in client.get("/?run_id=1").text
+
+def test_tape_is_drawn(client):
+    """На странице результата рисуется лента с подсветкой головки."""
+    response = client.post("/run", data={
+        "title": "Лента",
+        "program": PROGRAM,
+        "tape": "111|",
+        "limit": "1000",
+    })
+    assert 'class="tape"' in response.text
+    assert "cell head" in response.text

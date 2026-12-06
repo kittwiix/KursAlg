@@ -79,7 +79,15 @@ def create_app(storage: Storage | None = None) -> FastAPI:
             trace = machine.run()
         except TuringError as error:
             return render(request, program, tape, limit, title, error=str(error))
+        left, right = machine.tape.nonblank_bounds()
+        left = min(left, machine.tape.head) - 3
+        right = max(right, machine.tape.head) + 5
+        cells = [
+            {"pos": pos, "sym": sym, "head": pos == machine.tape.head}
+            for pos, sym in machine.tape.visible_cells(left, right - left + 1)
+        ]
         result = {
+            "cells": cells,
             "status": machine.status_text,
             "steps": machine.steps,
             "state": machine.state,

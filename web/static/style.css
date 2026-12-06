@@ -112,3 +112,32 @@ td.actions form { margin: 0; }
 code { font-family: Consolas, "Courier New", monospace; font-size: 13px; }
 
 footer { text-align: center; padding-bottom: 24px; }
+
+.tape {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 12px 2px 14px;
+}
+
+.cell {
+  flex: 0 0 auto;
+  min-width: 40px;
+  padding: 6px 4px 4px;
+  text-align: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  font-family: Consolas, "Courier New", monospace;
+}
+
+.cell .sym { display: block; font-size: 16px; line-height: 1.2; }
+.cell .pos { display: block; font-size: 10px; color: #8794a6; }
+
+.cell.head {
+  border-color: #1f4e79;
+  background: #e8f2fb;
+  box-shadow: 0 0 0 2px #a9c8e4;
+}
+
+.cell.head .sym { font-weight: 700; color: #1f4e79; }
